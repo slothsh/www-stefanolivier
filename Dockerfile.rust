@@ -47,7 +47,7 @@ RUN chown app:app /secrets/certs/* && chmod 600 /secrets/certs/*
 
 WORKDIR /app
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
-COPY --from=backend /build/target/release/website2 /usr/local/bin/website2
+COPY --from=backend /build/target/release/website2 ./website2
 COPY --from=frontend /build/package.json ./package.json
 COPY --from=frontend /build/node_modules ./node_modules
 COPY --from=frontend /build/public ./public
