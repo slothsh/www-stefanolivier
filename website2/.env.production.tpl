@@ -6,8 +6,6 @@ APP_KEY={{ .Data.data.key | toJSON }}
 APP_DEBUG=false
 APP_URL=https://staging.stefanolivier.com
 
-SERVER_HOST=0.0.0.0
-SERVER_PORT=80
 LOG_CHANNEL=stderr
 LOG_LEVEL=info
 

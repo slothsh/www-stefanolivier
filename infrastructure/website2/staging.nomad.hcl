@@ -38,7 +38,7 @@ job "website-stefanolivier-staging" {
 
   group "website" {
     network {
-      port "http" { to = 80 }
+      port "http" { to = 8000 }
       port "ssr" { to = 13714 }
     }
 
