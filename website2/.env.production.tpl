@@ -1,0 +1,41 @@
+APP_NAME=website-stefanolivier
+APP_ENV=production
+{{ with secret "kv/data/default/website-stefanolivier/app" }}
+APP_KEY={{ .Data.data.key | toJSON }}
+{{ end }}
+APP_DEBUG=false
+APP_URL={{ env "STAGING_APP_URL" | toJSON }}
+
+SERVER_HOST=0.0.0.0
+SERVER_PORT=8000
+LOG_CHANNEL=stderr
+LOG_LEVEL=info
+
+DB_CONNECTION=postgres
+{{ $database := index (service "database") 0 }}
+DATABASE_URL="postgres://app@{{ $database.Address }}:{{ $database.Port }}/stefanolivier?sslmode=verify-ca&sslrootcert=/secrets/certs/postgres-ca.crt&sslcert=/secrets/certs/postgres.crt&sslkey=/secrets/certs/postgres.key"
+
+SESSION_DRIVER=file
+SESSION_COOKIE=website_staging_session
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=memory
+QUEUE_CONNECTION=sync
+BROADCAST_CONNECTION=log
+FILESYSTEM_DISK=local
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.stefanolivier.com
+MAIL_PORT=465
+MAIL_ENCRYPTION=smtps
+MAIL_TIMEOUT=10
+MAIL_USERNAME="website@stefanolivier.com"
+{{ with secret "kv/data/default/website-stefanolivier/email" }}
+MAIL_PASSWORD={{ .Data.data.password | toJSON }}
+{{ end }}
+MAIL_ME_ADDRESS="hello+website@stefanolivier.com"
+MAIL_FROM_ADDRESS="website@stefanolivier.com"
+MAIL_FROM_NAME="Website"
+
+INERTIA_SSR=true

@@ -1,0 +1,30 @@
+[package]
+name = "website2"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name when renaming the package.
+[lib]
+name = "app"
+
+[dependencies]
+base64 = "0.22"
+indexmap = { version = "2", features = ["serde"] }
+laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite", "redis", "sqs"] }
+lettre = { version = "0.11", default-features = false, features = ["hostname", "pool", "smtp-transport", "tokio1", "tokio1-rustls-tls"] }
+mimalloc = "0.1"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt"] }
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

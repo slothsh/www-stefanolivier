@@ -1,0 +1,38 @@
+FROM oven/bun:1.4.5 AS bun
+
+FROM node:24-bookworm-slim AS frontend
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+WORKDIR /build
+COPY website2/package.json website2/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY website2/vite.config.ts website2/svelte.config.js website2/tsconfig.json ./
+COPY website2/resources ./resources
+COPY website2/public/favicon.ico ./public/favicon.ico
+COPY website2/public/avatar.png ./public/avatar.png
+RUN bun run build:ssr
+
+FROM rust:1.100.1-bookworm AS backend
+WORKDIR /build
+COPY website2/Cargo.toml website2/Cargo.lock website2/build.rs ./
+COPY website2/src ./src
+COPY website2/database ./database
+RUN cargo build --release --locked --target-dir /build/target
+
+FROM node:24-bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates supervisor \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 1001 app \
+    && useradd --uid 1001 --gid 1001 --create-home app \
+    && mkdir -p /app/storage/app /app/storage/logs /app/storage/framework/sessions \
+    && chown -R app:app /app
+WORKDIR /app
+COPY --from=backend /build/target/release/website2 /usr/local/bin/website2
+COPY --from=frontend /build/package.json ./package.json
+COPY --from=frontend /build/node_modules ./node_modules
+COPY --from=frontend /build/public ./public
+COPY --from=frontend /build/resources/views ./resources/views
+COPY --from=frontend /build/bootstrap/ssr ./bootstrap/ssr
+COPY infrastructure/website2/supervisord.conf /etc/supervisor/website2.conf
+USER 1001:1001
+EXPOSE 8000 13714
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/website2.conf"]

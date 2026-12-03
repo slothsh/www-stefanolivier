@@ -1,6 +1,8 @@
 .DS_Store
 .env
 .env.*
+!website2/.env.production.tpl
+!website2/.env.example
 *.env
 !*.env.tpl
 .venv

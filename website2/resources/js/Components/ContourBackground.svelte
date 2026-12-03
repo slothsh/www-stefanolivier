@@ -1,0 +1,68 @@
+<script lang="ts">
+import { ContourRenderer } from '@/Lib/ContourRenderer';
+import type { ContourColor } from '@/Lib/ContourRenderer';
+import { contourSync } from '@/Lib/ContourSync';
+
+const DEFAULT_COLORS: ContourColor[] = [
+    { r: 0.353, g: 0.478, b: 0.373, a: 0.55 },
+    { r: 0.427, g: 0.561, b: 0.447, a: 0.45 },
+    { r: 0.541, g: 0.667, b: 0.557, a: 0.35 },
+    { r: 0.306, g: 0.42, b: 0.325, a: 0.6 },
+];
+
+const COLOR_VARS = ['--contour-color-base', '--contour-color-mid', '--contour-color-faint', '--contour-color-accent'];
+
+function parseHexColor(value: string): { r: number; g: number; b: number } | null {
+    const match = /^#?([0-9a-f]{6})$/i.exec(value.trim());
+    if (!match) return null;
+    const int = parseInt(match[1], 16);
+    return { r: ((int >> 16) & 255) / 255, g: ((int >> 8) & 255) / 255, b: (int & 255) / 255 };
+}
+
+function resolveThemeColors(): ContourColor[] {
+    const styles = getComputedStyle(document.documentElement);
+    return COLOR_VARS.map((name, i) => {
+        const parsed = parseHexColor(styles.getPropertyValue(name));
+        if (!parsed) return DEFAULT_COLORS[i];
+        return { ...parsed, a: DEFAULT_COLORS[i].a };
+    });
+}
+
+let {
+    lineWidth = 1,
+    showThroughContent = false,
+    colors,
+}: {
+    lineWidth?: number;
+    showThroughContent?: boolean;
+    colors?: ContourColor[];
+} = $props();
+
+let canvasEl: HTMLCanvasElement | undefined = $state();
+
+$effect(() => {
+    const canvas = canvasEl;
+    if (!canvas) return;
+
+    const renderer = new ContourRenderer(canvas, { lineWidth });
+    renderer.setColors(colors ?? resolveThemeColors());
+    renderer.resize(window.innerWidth, window.innerHeight);
+
+    contourSync.addRenderer(renderer);
+
+    const onResize = () => renderer.resize(window.innerWidth, window.innerHeight);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+        window.removeEventListener('resize', onResize);
+        contourSync.removeRenderer(renderer);
+        renderer.destroy();
+    };
+});
+</script>
+
+<canvas
+    bind:this={canvasEl}
+    class="fixed inset-0 z-0 h-full w-full pointer-events-none"
+    class:opacity-50={!showThroughContent}
+></canvas>
