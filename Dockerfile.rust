@@ -1,3 +1,17 @@
+FROM node:24-bookworm-slim AS environment
+
+ARG APP_NAME="website-stefanolivier-staging"
+
+# Install utilities
+RUN apt-get update
+RUN apt-get install -y curl jq
+
+# Copy DB certificates to the build
+RUN mkdir -p /secrets/certs/
+RUN --mount=type=secret,id=VAULT_TOKEN,env=VAULT_TOKEN curl -X GET -H "X-Vault-Token: ${VAULT_TOKEN}" "https://vault.stefanolivier.com/v1/kv/data/default/${APP_NAME}/certs/postgres" | jq -r '.data.data.ca' > /secrets/certs/postgres-ca.crt
+RUN --mount=type=secret,id=VAULT_TOKEN,env=VAULT_TOKEN curl -X GET -H "X-Vault-Token: ${VAULT_TOKEN}" "https://vault.stefanolivier.com/v1/kv/data/default/${APP_NAME}/certs/postgres" | jq -r '.data.data.cert' > /secrets/certs/postgres.crt
+RUN --mount=type=secret,id=VAULT_TOKEN,env=VAULT_TOKEN curl -X GET -H "X-Vault-Token: ${VAULT_TOKEN}" "https://vault.stefanolivier.com/v1/kv/data/default/${APP_NAME}/certs/postgres" | jq -r '.data.data.key' > /secrets/certs/postgres.key
+
 FROM oven/bun:1.4.5 AS bun
 
 FROM node:24-bookworm-slim AS frontend
@@ -19,13 +33,20 @@ COPY website2/database ./database
 RUN cargo build --release --locked --target-dir /build/target
 
 FROM node:24-bookworm-slim AS runtime
+
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates supervisor \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 1001 app \
     && useradd --uid 1001 --gid 1001 --create-home app \
     && mkdir -p /app/storage/app /app/storage/logs /app/storage/framework/sessions \
     && chown -R app:app /app
+
+RUN mkdir -p /secrets/certs
+COPY --from=environment /secrets/certs/* /secrets/certs/
+RUN chown app:app /secrets/certs/* && chmod 600 /secrets/certs/*
+
 WORKDIR /app
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=backend /build/target/release/website2 /usr/local/bin/website2
 COPY --from=frontend /build/package.json ./package.json
 COPY --from=frontend /build/node_modules ./node_modules

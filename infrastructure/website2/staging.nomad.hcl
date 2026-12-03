@@ -1,17 +1,15 @@
 variable "REGISTRY_USER" {
   type = string
+  default = ""
 }
 
 variable "REGISTRY_PASSWORD" {
   type = string
-}
-
-variable "IMAGE_TAG" {
-  type = string
+  default = ""
 }
 
 variable "TIMESTAMP" {
-  type    = string
+  type = string
   default = "{{timestamp}}"
 }
 
@@ -24,7 +22,7 @@ job "website-stefanolivier-staging" {
 
   constraint {
     attribute = "${meta.node_group_web}"
-    value     = "true"
+    value = "true"
   }
 
   update {
@@ -40,67 +38,81 @@ job "website-stefanolivier-staging" {
 
   group "website" {
     network {
-      port "http" { to = 8000 }
+      port "http" { to = 80 }
+      port "ssr" { to = 13714 }
     }
 
     task "app" {
-      driver       = "docker"
-      kill_timeout = "35s"
+      driver = "docker"
 
       config {
-        image = "registry.stefanolivier.com/website-stefanolivier-staging:${var.IMAGE_TAG}"
+        image = "registry.stefanolivier.com/website-stefanolivier-staging:latest"
+
         auth {
           username = var.REGISTRY_USER
           password = var.REGISTRY_PASSWORD
         }
-        ports = ["http"]
+
+        ports = ["http", "ssr"]
       }
 
       service {
-        name     = "website-stefanolivier-staging"
+        name = "website-stefanolivier-staging"
         provider = "consul"
-        port     = "http"
+        port = "http"
+      }
+
+      service {
+        name = "website-stefanolivier-staging-ssr"
+        provider = "consul"
+        port = "ssr"
       }
 
       vault {}
 
       template {
-        data                 = file("website2/.env.production.tpl")
-        destination          = "${NOMAD_SECRETS_DIR}/app.env"
-        env                  = true
-        change_mode          = "restart"
-        error_on_missing_key = true
-        perms                = "600"
+        data = <<-EOF
+        BUILD_TIME="{{ env "NOMAD_META_TIMESTAMP" }}"
+        EOF
+
+        destination = "local/env.txt"
+        env         = true
       }
 
       template {
-        data        = "{{ with secret \"kv/data/default/website-stefanolivier-staging/certs/postgres\" }}{{ .Data.data.ca }}{{ end }}"
+        data = <<EOF
+        {{- with secret "kv/data/default/website-stefanolivier-staging/certs/postgres" }}{{ .Data.data.ca }}{{ end }}
+        EOF
+
         destination = "${NOMAD_SECRETS_DIR}/certs/postgres-ca.crt"
         change_mode = "restart"
-        error_on_missing_key = true
-        uid         = 1001
-        gid         = 1001
-        perms       = "600"
+        uid = 1001
+        gid = 1001
+        perms = "600"
       }
 
       template {
-        data        = "{{ with secret \"kv/data/default/website-stefanolivier-staging/certs/postgres\" }}{{ .Data.data.cert }}{{ end }}"
+        data = <<EOF
+        {{- with secret "kv/data/default/website-stefanolivier-staging/certs/postgres" }}{{ .Data.data.cert }}{{ end }}
+        EOF
+
         destination = "${NOMAD_SECRETS_DIR}/certs/postgres.crt"
         change_mode = "restart"
-        error_on_missing_key = true
-        uid         = 1001
-        gid         = 1001
-        perms       = "600"
+        uid = 1001
+        gid = 1001
+        perms = "600"
       }
 
       template {
-        data        = "{{ with secret \"kv/data/default/website-stefanolivier-staging/certs/postgres\" }}{{ .Data.data.key }}{{ end }}"
+        data = <<EOF
+        {{- with secret "kv/data/default/website-stefanolivier-staging/certs/postgres" }}{{ .Data.data.key }}{{ end }}
+        EOF
+
         destination = "${NOMAD_SECRETS_DIR}/certs/postgres.key"
         change_mode = "restart"
-        error_on_missing_key = true
-        uid         = 1001
-        gid         = 1001
-        perms       = "600"
+        uid = 1001
+        gid = 1001
+        perms = "600"
       }
     }
   }
