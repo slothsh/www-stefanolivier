@@ -29,7 +29,7 @@ job "website-stefanolivier-staging" {
 
   update {
     max_parallel      = 1
-    health_check      = "checks"
+    health_check      = "task_states"
     min_healthy_time  = "10s"
     healthy_deadline  = "5m"
     progress_deadline = "10m"
@@ -60,17 +60,6 @@ job "website-stefanolivier-staging" {
         name     = "website-stefanolivier-staging"
         provider = "consul"
         port     = "http"
-
-        check {
-          name     = "http-health"
-          type     = "http"
-          path     = "/"
-          header {
-            Host = ["staging.stefanolivier.com"]
-          }
-          interval = "10s"
-          timeout  = "2s"
-        }
       }
 
       vault {}
