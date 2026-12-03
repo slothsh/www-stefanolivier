@@ -46,6 +46,7 @@ COPY --from=environment /secrets/certs/* /secrets/certs/
 RUN chown app:app /secrets/certs/* && chmod 600 /secrets/certs/*
 
 WORKDIR /app
+COPY ./website2/.env /app/.env
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=backend /build/target/release/website2 ./website2
 COPY --from=frontend /build/package.json ./package.json
