@@ -1,6 +1,6 @@
 APP_NAME=website-stefanolivier
 APP_ENV=production
-{{ with secret "kv/data/default/website-stefanolivier/app" }}
+{{ with secret "kv/data/default/website-stefanolivier-staging/app" }}
 APP_KEY={{ .Data.data.key | toJSON }}
 {{ end }}
 APP_DEBUG=false
@@ -11,9 +11,13 @@ SERVER_PORT=8000
 LOG_CHANNEL=stderr
 LOG_LEVEL=info
 
-DB_CONNECTION=postgres
-{{ $database := index (service "database") 0 }}
-DATABASE_URL="postgres://app@{{ $database.Address }}:{{ $database.Port }}/stefanolivier?sslmode=verify-ca&sslrootcert=/secrets/certs/postgres-ca.crt&sslcert=/secrets/certs/postgres.crt&sslkey=/secrets/certs/postgres.key"
+DB_CONNECTION=pgsql
+DB_USERNAME=app
+DB_DATABASE=stefanolivier
+{{ with service "database" }}
+DB_HOST={{ (index . 0).Address }}
+DB_PORT={{ (index . 0).Port }}
+{{ end }}
 
 SESSION_DRIVER=file
 SESSION_COOKIE=website_staging_session
@@ -31,7 +35,7 @@ MAIL_PORT=465
 MAIL_ENCRYPTION=smtps
 MAIL_TIMEOUT=10
 MAIL_USERNAME="website@stefanolivier.com"
-{{ with secret "kv/data/default/website-stefanolivier/email" }}
+{{ with secret "kv/data/default/website-stefanolivier-staging/email" }}
 MAIL_PASSWORD={{ .Data.data.password | toJSON }}
 {{ end }}
 MAIL_ME_ADDRESS="hello+website@stefanolivier.com"

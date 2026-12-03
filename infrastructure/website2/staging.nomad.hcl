@@ -64,7 +64,7 @@ job "website-stefanolivier-staging" {
         check {
           name     = "http-health"
           type     = "http"
-          path     = "/up"
+          path     = "/"
           header {
             Host = ["staging.stefanolivier.com"]
           }
@@ -85,7 +85,7 @@ job "website-stefanolivier-staging" {
       }
 
       template {
-        data        = "{{ with secret \"kv/data/default/website-stefanolivier/certs/postgres\" }}{{ .Data.data.ca }}{{ end }}"
+        data        = "{{ with secret \"kv/data/default/website-stefanolivier-staging/certs/postgres\" }}{{ .Data.data.ca }}{{ end }}"
         destination = "${NOMAD_SECRETS_DIR}/certs/postgres-ca.crt"
         change_mode = "restart"
         error_on_missing_key = true
@@ -95,7 +95,7 @@ job "website-stefanolivier-staging" {
       }
 
       template {
-        data        = "{{ with secret \"kv/data/default/website-stefanolivier/certs/postgres\" }}{{ .Data.data.cert }}{{ end }}"
+        data        = "{{ with secret \"kv/data/default/website-stefanolivier-staging/certs/postgres\" }}{{ .Data.data.cert }}{{ end }}"
         destination = "${NOMAD_SECRETS_DIR}/certs/postgres.crt"
         change_mode = "restart"
         error_on_missing_key = true
@@ -105,7 +105,7 @@ job "website-stefanolivier-staging" {
       }
 
       template {
-        data        = "{{ with secret \"kv/data/default/website-stefanolivier/certs/postgres\" }}{{ .Data.data.key }}{{ end }}"
+        data        = "{{ with secret \"kv/data/default/website-stefanolivier-staging/certs/postgres\" }}{{ .Data.data.key }}{{ end }}"
         destination = "${NOMAD_SECRETS_DIR}/certs/postgres.key"
         change_mode = "restart"
         error_on_missing_key = true
