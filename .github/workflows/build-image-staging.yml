@@ -1,4 +1,4 @@
-name: Build and deploy Rust staging
+name: Build Staging Website
 
 on:
   push:
@@ -65,7 +65,7 @@ jobs:
       - name: Build Docker image
         run: |
           docker login -u ${{ secrets.REGISTRY_USER }} -p ${{ secrets.REGISTRY_PASSWORD }} https://registry.stefanolivier.com
-          docker buildx build --platform=linux/amd64 --label commit=${GITHUB_SHA} --secret id=VAULT_TOKEN --build-arg APP_NAME="$APP_NAME" -t registry.stefanolivier.com/website-stefanolivier-staging:latest . --push
+          docker buildx build --platform=linux/amd64 --label commit=${GITHUB_SHA} --secret id=VAULT_TOKEN --build-arg APP_NAME="$APP_NAME" -t registry.stefanolivier.com/website-stefanolivier-staging:latest -f ./Dockerfile.rust . --push
 
       - name: Submit Nomad job
         run: |
