@@ -10,10 +10,6 @@ variable "IMAGE_TAG" {
   type = string
 }
 
-variable "APP_URL" {
-  type = string
-}
-
 variable "TIMESTAMP" {
   type    = string
   default = "{{timestamp}}"
@@ -51,10 +47,6 @@ job "website-stefanolivier-staging" {
       driver       = "docker"
       kill_timeout = "35s"
 
-      env {
-        STAGING_APP_URL = var.APP_URL
-      }
-
       config {
         image = "registry.stefanolivier.com/website-stefanolivier-staging:${var.IMAGE_TAG}"
         auth {
@@ -74,7 +66,7 @@ job "website-stefanolivier-staging" {
           type     = "http"
           path     = "/up"
           header {
-            Host = ["${replace(replace(var.APP_URL, "https://", ""), "/", "")}"]
+            Host = ["staging.stefanolivier.com"]
           }
           interval = "10s"
           timeout  = "2s"

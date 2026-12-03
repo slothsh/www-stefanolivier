@@ -21,13 +21,11 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || vars.WEBSITE_STAGING_URL != ''
     env:
       NOMAD_ADDR: https://nomad.stefanolivier.com
       NOMAD_TOKEN: ${{ secrets.NOMAD_CI_TOKEN }}
       REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
       REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
-      APP_URL: ${{ vars.WEBSITE_STAGING_URL }}
 
     steps:
       - uses: actions/checkout@v4
@@ -62,21 +60,6 @@ jobs:
                 cert="/etc/docker/certs.d/registry.stefanolivier.com/cert.crt"
                 key="/etc/docker/certs.d/registry.stefanolivier.com/cert.pem"
 
-      - name: Validate staging URL
-        run: |
-          python3 - <<'PY'
-          import os
-          import sys
-          from urllib.parse import urlsplit
-
-          raw = os.environ['APP_URL']
-          parsed = urlsplit(raw)
-          if (parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None
-              or parsed.password is not None or parsed.port is not None or parsed.path not in ('', '/')
-              or parsed.query or parsed.fragment or parsed.hostname in ('stefanolivier.com', 'www.stefanolivier.com')):
-              sys.exit('Set WEBSITE_STAGING_URL to a distinct HTTPS staging origin without a path or port.')
-          PY
-
       - name: Build and push image
         run: |
           echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" --password-stdin registry.stefanolivier.com
@@ -89,7 +72,6 @@ jobs:
           nomad job run \
             -var="TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
             -var="IMAGE_TAG=$GITHUB_SHA" \
-            -var="APP_URL=$APP_URL" \
             -var="REGISTRY_USER=$REGISTRY_USER" \
             -var="REGISTRY_PASSWORD=$REGISTRY_PASSWORD" \
             infrastructure/website2/staging.nomad.hcl

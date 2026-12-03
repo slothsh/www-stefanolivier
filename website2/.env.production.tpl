@@ -4,7 +4,7 @@ APP_ENV=production
 APP_KEY={{ .Data.data.key | toJSON }}
 {{ end }}
 APP_DEBUG=false
-APP_URL={{ env "STAGING_APP_URL" | toJSON }}
+APP_URL=https://staging.stefanolivier.com
 
 SERVER_HOST=0.0.0.0
 SERVER_PORT=8000
