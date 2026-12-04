@@ -14,7 +14,7 @@ LOG_LEVEL=info
 
 DB_CONNECTION=postgres
 {{ with service "database" }}
-DATABASE_URL=postgres://app@{{ (index . 0).Address }}:{{ (index . 0).Port }}/stefanolivier
+DATABASE_URL=postgres://app@{{ (index . 0).Address }}:{{ (index . 0).Port }}/stefanolivier?sslmode=verify-ca&sslrootcert=/secrets/certs/postgres-ca.crt&sslcert=/secrets/certs/postgres.crt&sslkey=/secrets/certs/postgres.key
 {{ end }}
 
 SESSION_DRIVER=file
