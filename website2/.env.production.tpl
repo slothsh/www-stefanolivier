@@ -12,12 +12,9 @@ SERVER_PORT=8000
 LOG_CHANNEL=stderr
 LOG_LEVEL=info
 
-DB_CONNECTION=pgsql
-DB_USERNAME=app
-DB_DATABASE=stefanolivier
+DB_CONNECTION=postgres
 {{ with service "database" }}
-DB_HOST={{ (index . 0).Address }}
-DB_PORT={{ (index . 0).Port }}
+DATABASE_URL=postgres://app@{{ (index . 0).Address }}:{{ (index . 0).Port }}/stefanolivier
 {{ end }}
 
 SESSION_DRIVER=file
