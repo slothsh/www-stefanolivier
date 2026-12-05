@@ -34,6 +34,7 @@ MAIL_PORT=465
 MAIL_ENCRYPTION=smtps
 MAIL_TIMEOUT=10
 {{ with secret "kv/data/default/website-stefanolivier-staging/email" }}
+MAIL_FROM_ADDRESS={{ .Data.data.username | toJSON }}
 MAIL_USERNAME={{ .Data.data.username | toJSON }}
 MAIL_PASSWORD={{ .Data.data.password | toJSON }}
 {{ end }}
