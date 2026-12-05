@@ -203,10 +203,19 @@ impl SmtpTransport {
         }
 
         if let Some(ca_certificate) = &settings.ca_certificate {
-            let ca_certificate = Certificate::from_pem(ca_certificate.as_bytes())?;
+            let ca_certificate = Certificate::from_pem(
+                ca_certificate
+                    .trim()
+                    .trim_matches('"')
+                    .replace("\\r\\n", "\n")
+                    .replace("\\n", "\n")
+                    .as_bytes()
+            )?;
+
             let tls_parameters = TlsParameters::builder(settings.host.clone())
                 .add_root_certificate(ca_certificate)
                 .build()?;
+
             builder = builder.tls(Tls::Required(tls_parameters));
         }
 
