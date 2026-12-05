@@ -13,6 +13,7 @@ use lettre::address::Envelope;
 use lettre::transport::smtp::Error as SmtpError;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::transport::smtp::client::{Certificate, Tls, TlsParameters};
+use lettre::transport::smtp::extension::ClientId;
 use lettre::{AsyncSmtpTransport, AsyncTransport};
 
 /// How the `smtp` mailer secures its connection, read from `MAIL_ENCRYPTION`.
@@ -81,6 +82,7 @@ impl FromStr for Timeout {
 #[derive(Clone)]
 pub struct Smtp {
     pub host: String,
+    pub ehlo_host: Option<String>,
     pub port: Option<u16>,
     pub encryption: Encryption,
     pub username: Option<String>,
@@ -96,6 +98,7 @@ impl Smtp {
     pub fn from_env(env: &Env) -> Self {
         Self {
             host: env.get::<String>("MAIL_HOST").unwrap_or_default(),
+            ehlo_host: env.get::<String>("MAIL_EHLO_HOST").map(|value| if value.is_empty() { "localhost".into() } else { value }),
             port: env.get::<u16>("MAIL_PORT"),
             encryption: env.get::<Encryption>("MAIL_ENCRYPTION").unwrap_or(Encryption::Smtps),
             username: env.get::<String>("MAIL_USERNAME").filter(|value| !value.is_empty()),
@@ -151,6 +154,7 @@ impl fmt::Debug for Smtp {
         f.debug_struct("Smtp")
             .field("host", &self.host)
             .field("port", &self.port())
+            .field("ehlo_host", &self.ehlo_host)
             .field("encryption", &self.encryption)
             .field("username", &self.username)
             .field("password", &self.password.as_ref().map(|_| "[redacted]"))
@@ -192,6 +196,10 @@ impl SmtpTransport {
 
         if let (Some(username), Some(password)) = (&settings.username, &settings.password) {
             builder = builder.credentials(Credentials::new(username.clone(), password.clone()));
+        }
+
+        if let Some(ehlo_host) = &settings.ehlo_host {
+            builder = builder.hello_name(ClientId::Domain(ehlo_host.clone()));
         }
 
         if let Some(ca_certificate) = &settings.ca_certificate {

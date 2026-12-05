@@ -29,6 +29,7 @@ FILESYSTEM_DISK=local
 
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.stefanolivier.com
+MAIL_EHLO_HOST=mail.stefanolivier.com
 MAIL_PORT=465
 MAIL_ENCRYPTION=smtps
 MAIL_TIMEOUT=10
