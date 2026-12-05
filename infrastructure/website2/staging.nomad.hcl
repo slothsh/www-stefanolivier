@@ -114,6 +114,18 @@ job "website-stefanolivier-staging" {
         gid = 1001
         perms = "600"
       }
+
+      template {
+        data = <<EOF
+        {{- with secret "kv/data/default/website-stefanolivier-staging/certs/smtp" }}{{ .Data.data.ca }}{{ end }}
+        EOF
+
+        destination = "${NOMAD_SECRETS_DIR}/certs/smtp-ca.crt"
+        change_mode = "restart"
+        uid         = 1001
+        gid         = 1001
+        perms       = "600"
+      }
     }
   }
 }
