@@ -32,15 +32,14 @@ MAIL_HOST=smtp.stefanolivier.com
 MAIL_PORT=465
 MAIL_ENCRYPTION=smtps
 MAIL_TIMEOUT=10
-MAIL_USERNAME="website@stefanolivier.com"
 {{ with secret "kv/data/default/website-stefanolivier-staging/email" }}
+MAIL_USERNAME={{ .Data.data.username | toJSON }}
 MAIL_PASSWORD={{ .Data.data.password | toJSON }}
 {{ end }}
 {{ with secret "kv/data/default/website-stefanolivier-staging/certs/smtp" }}
 MAIL_CA_CERT={{ .Data.data.ca | toJSON }}
 {{ end }}
-MAIL_ME_ADDRESS="hello+website@stefanolivier.com"
-MAIL_FROM_ADDRESS="website@stefanolivier.com"
 MAIL_FROM_NAME="Website"
+MAIL_ME_ADDRESS="hello@stefanolivier.com"
 
 INERTIA_SSR=true
