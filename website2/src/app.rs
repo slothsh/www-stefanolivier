@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::Head;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -34,6 +35,13 @@ pub fn configure() -> ApplicationBuilder {
 
                 SmtpTransport::new(&settings)
             });
+        })
+        .with_head(|head, _| {
+            head.defaults(
+                Head::new()
+                    .title_template("%s | Stefan Olivier")
+                    .description("Software Engineer based in Cape Town, South Africa")
+            );
         })
 }
 

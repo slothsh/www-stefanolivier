@@ -75,7 +75,7 @@ $effect(() => {
 </script>
 
 <svelte:head>
-    <title>Stefan Olivier</title>
+    <title>Home</title>
 </svelte:head>
 
 <div class="min-h-screen flex flex-col px-6 md:px-8 lg:px-12">

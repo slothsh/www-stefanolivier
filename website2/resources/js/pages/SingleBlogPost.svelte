@@ -82,7 +82,7 @@ function formatDate(dateString: string): string {
 </script>
 
 <svelte:head>
-    <title>{post.title} - Stefan Olivier</title>
+    <title>{post.title}</title>
     <meta name="description" content={post.content?.slice(0, 160) || ''} />
 </svelte:head>
 

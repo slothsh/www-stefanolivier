@@ -80,7 +80,7 @@ $effect(() => {
 </script>
 
 <svelte:head>
-    <title>Blog - Stefan Olivier</title>
+    <title>Blog</title>
     <meta name="description" content="Read my latest blog posts about software development, programming, and technology." />
 </svelte:head>
 
