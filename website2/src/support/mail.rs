@@ -12,6 +12,7 @@ use lettre::Tokio1Executor;
 use lettre::address::Envelope;
 use lettre::transport::smtp::Error as SmtpError;
 use lettre::transport::smtp::authentication::Credentials;
+use lettre::transport::smtp::client::{Certificate, Tls, TlsParameters};
 use lettre::{AsyncSmtpTransport, AsyncTransport};
 
 /// How the `smtp` mailer secures its connection, read from `MAIL_ENCRYPTION`.
@@ -84,6 +85,7 @@ pub struct Smtp {
     pub encryption: Encryption,
     pub username: Option<String>,
     pub password: Option<String>,
+    pub ca_certificate: Option<String>,
     pub timeout: Timeout,
 }
 
@@ -98,6 +100,7 @@ impl Smtp {
             encryption: env.get::<Encryption>("MAIL_ENCRYPTION").unwrap_or(Encryption::Smtps),
             username: env.get::<String>("MAIL_USERNAME").filter(|value| !value.is_empty()),
             password: env.get::<String>("MAIL_PASSWORD").filter(|value| !value.is_empty()),
+            ca_certificate: env.get::<String>("MAIL_CA_CERT").filter(|value| !value.is_empty()),
             timeout: env.get::<Timeout>("MAIL_TIMEOUT").unwrap_or(Timeout::DEFAULT),
         }
     }
@@ -186,8 +189,17 @@ impl SmtpTransport {
         .map_err(|error| Error::new(500, error))?;
 
         let mut builder = builder.port(settings.port()).timeout(Some(settings.timeout.duration()));
+
         if let (Some(username), Some(password)) = (&settings.username, &settings.password) {
             builder = builder.credentials(Credentials::new(username.clone(), password.clone()));
+        }
+
+        if let Some(ca_certificate) = &settings.ca_certificate {
+            let ca_certificate = Certificate::from_pem(ca_certificate.as_bytes())?;
+            let tls_parameters = TlsParameters::builder(settings.host.clone())
+                .add_root_certificate(ca_certificate)
+                .build()?;
+            builder = builder.tls(Tls::Required(tls_parameters));
         }
 
         let port = settings.port();

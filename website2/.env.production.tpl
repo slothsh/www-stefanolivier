@@ -36,6 +36,9 @@ MAIL_USERNAME="website@stefanolivier.com"
 {{ with secret "kv/data/default/website-stefanolivier-staging/email" }}
 MAIL_PASSWORD={{ .Data.data.password | toJSON }}
 {{ end }}
+{{ with secret "kv/data/default/website-stefanolivier-staging/certs/smtp" }}
+MAIL_CA_CERT={{ .Data.data.ca | toJSON }}
+{{ end }}
 MAIL_ME_ADDRESS="hello+website@stefanolivier.com"
 MAIL_FROM_ADDRESS="website@stefanolivier.com"
 MAIL_FROM_NAME="Website"
