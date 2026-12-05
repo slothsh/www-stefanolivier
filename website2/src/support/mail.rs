@@ -276,6 +276,29 @@ impl Transport for SmtpTransport {
     async fn send(&self, email: &Email) -> Result<SentMessage> {
         let mime = email.to_mime().await?;
         let envelope = Self::envelope(email)?;
+
+        #[cfg(debug_assertions)]
+        {
+            let from = envelope
+                .from()
+                .map_or_else(|| "<none>".to_string(), |addr| addr.to_string());
+            let to: Vec<String> = envelope.to().iter().map(ToString::to_string).collect();
+            let header_part = String::from_utf8_lossy(&mime)
+                .split("\r\n\r\n")
+                .next()
+                .unwrap_or("")
+                .to_string();
+
+            tracing::debug!(
+                server = %self.server,
+                envelope_from = %from,
+                envelope_to = ?to,
+                mime_bytes = mime.len(),
+                headers = %header_part,
+                "preparing raw SMTP send"
+            );
+        }
+
         self.relay
             .send_raw(&envelope, &mime)
             .await

@@ -73,6 +73,7 @@ job "website-stefanolivier-staging" {
       template {
         data = <<-EOF
         BUILD_TIME="{{ env "NOMAD_META_TIMESTAMP" }}"
+        RUST_LOG=lettre=debug,laravel=debug
         EOF
 
         destination = "local/env.txt"
